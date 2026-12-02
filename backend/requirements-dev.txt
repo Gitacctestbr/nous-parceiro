@@ -1,0 +1,6 @@
+# Dependencias SO de teste/dev local. Producao continua em requirements.txt
+# (NAO adicionar dependencia de runtime aqui; o container nao instala este arquivo).
+# Os testes que importam app.* precisam tambem das libs do requirements.txt
+# (sqlalchemy, fastapi, httpx, anthropic); sem elas, esses testes viram SKIP
+# documentado e a varredura AST de boot + rate_limit rodam mesmo assim.
+pytest==8.4.2

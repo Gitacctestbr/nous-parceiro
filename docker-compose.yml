@@ -1,0 +1,132 @@
+# Nous: tudo que o sistema precisa, num comando so (docker compose up -d).
+# Painel em http://localhost:8080 (troque a porta em PORTA_PAINEL no .env).
+# Nada alem do painel fica acessivel de fora: banco, API e Evolution so
+# conversam pela rede interna do Docker.
+name: nous-app
+
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nous
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?preencha POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: nous
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - nous_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nous -d nous"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logs
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://nous:${POSTGRES_PASSWORD}@postgres:5432/nous
+      EVOLUTION_API_URL: http://evolution:8080
+      WEBHOOK_URL_INTERNA: http://backend:8000/webhooks/evolution
+    # Aplica as atualizacoes do banco e so entao sobe a API.
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - nous_static:/app/static
+    logging: *logs
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      # 127.0.0.1 = so este computador acessa. Pra abrir na internet, coloque
+      # um dominio com HTTPS na frente (veja o README) em vez de trocar isto.
+      - "127.0.0.1:${PORTA_PAINEL:-8080}:80"
+    logging: *logs
+
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.7
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      TZ: ${TZ:-America/Sao_Paulo}
+      LANGUAGE: pt-BR
+      DOCKER_ENV: "true"
+      DEL_INSTANCE: "false"
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?preencha EVOLUTION_API_KEY no .env}
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVO_POSTGRES_PASSWORD}@evo-postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: evolution_exchange
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "true"
+      DATABASE_SAVE_DATA_CONTACTS: "true"
+      DATABASE_SAVE_DATA_CHATS: "true"
+      DATABASE_SAVE_DATA_LABELS: "true"
+      DATABASE_SAVE_DATA_HISTORIC: "true"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://evo-redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: evolution
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+      WEBHOOK_GLOBAL_ENABLED: "false"
+      WEBHOOK_GLOBAL_WEBHOOK_BY_EVENTS: "false"
+      QRCODE_LIMIT: 30
+      LOG_LEVEL: ERROR,WARN,INFO
+      LOG_BAILEYS: error
+    volumes:
+      - nous_evolution_instances:/evolution/instances
+    depends_on:
+      evo-postgres:
+        condition: service_healthy
+      evo-redis:
+        condition: service_started
+    logging: *logs
+
+  evo-postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVO_POSTGRES_PASSWORD:?preencha EVO_POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: evolution
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - nous_evo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *logs
+
+  evo-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - nous_evo_redis:/data
+    logging: *logs
+
+volumes:
+  nous_pgdata:
+  nous_static:
+  nous_evolution_instances:
+  nous_evo_pgdata:
+  nous_evo_redis:

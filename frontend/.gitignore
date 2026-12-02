@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.log
+# Artefatos emitidos pelo tsc composite do project-reference de config
+*.tsbuildinfo
+vite.config.js
+vite.config.d.ts

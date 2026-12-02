@@ -1,0 +1,13 @@
+# Uso opcional, pra quem vai mexer no codigo: recarrega a API a cada mudanca e
+# abre a porta 8000 pro `npm run dev` do frontend (localhost:5173).
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  backend:
+    environment:
+      APP_ENV: development
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic

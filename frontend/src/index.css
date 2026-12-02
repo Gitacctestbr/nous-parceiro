@@ -1,0 +1,1078 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NOUS · DESIGN SYSTEM MONO (redesign outubro 2026)
+   Fonte da verdade: frontend/design/BRIEF-MONO.md + design/referencia-mono.png
+   Identidade: canvas cinza claro frio, cards brancos de raio grande, acento
+   PRETO, painéis de contraste pretos com forma líquida, status só onde é
+   informação. Os NOMES de tokens e classes do tema neon foram mantidos de
+   propósito: as telas antigas repintam sozinhas com os valores novos.
+   Dinheiro fica FORA do Nous: nenhum token ou componente de faturamento.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: light;
+
+  /* ── tokens novos do MONO ─────────────────────────────────────────────── */
+  --ink: #0a0a0a; /* acento: pills ativas, botão primário, painel preto */
+  --ink-2: #1c1c1f; /* hover do preto */
+  --ink-3: #2a2a2e; /* texto quase preto (ponte text-ink-200) */
+  --canvas: #e8e8ea; /* fundo do app */
+  --card: #ffffff; /* card cheio */
+  --card-glass: rgba(255, 255, 255, 0.72); /* card sobre o vidro */
+  --frame-bg: rgba(255, 255, 255, 0.4); /* moldura de vidro fosco */
+  --frame-border: rgba(255, 255, 255, 0.6);
+  --on-ink: #ffffff; /* texto sobre preto */
+  --on-ink-2: rgba(255, 255, 255, 0.78);
+  --on-ink-3: rgba(255, 255, 255, 0.6); /* mínimo legível sobre preto */
+  --line-ink: rgba(255, 255, 255, 0.14); /* divisória dentro do painel preto */
+  --chart-stroke: #0a0a0a; /* traço de gráfico 1.5px */
+  --chart-fill: rgba(10, 10, 10, 0.06); /* área de gráfico */
+  --grid-dash: rgba(10, 10, 10, 0.14); /* linhas pontilhadas de grade */
+  --ok-bg: rgba(31, 157, 85, 0.08);
+  --warn-bg: rgba(194, 124, 14, 0.08);
+  --danger-bg: rgba(209, 52, 75, 0.08);
+  --ok-line: rgba(31, 157, 85, 0.24);
+  --warn-line: rgba(194, 124, 14, 0.26);
+  --danger-line: rgba(209, 52, 75, 0.26);
+  --r-panel: 24px; /* painel preto */
+  --r-frame: 36px; /* moldura de vidro */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-enter: 520ms;
+  --stagger: 60ms;
+
+  /* ── tokens herdados (nomes do neon, valores do mono) ─────────────────── */
+  /* fundos */
+  --bg-0: var(--canvas);
+  --bg-1: #ffffff; /* campos, superfícies cheias */
+  --bg-2: #f4f4f5; /* superfície aninhada */
+
+  /* tintas sutis sobre superfície clara (hover, linha aninhada) */
+  --glass-1: rgba(10, 10, 10, 0.025);
+  --glass-2: rgba(10, 10, 10, 0.045);
+  --border-1: rgba(10, 10, 10, 0.07);
+  --border-2: rgba(10, 10, 10, 0.14);
+
+  /* "neon" agora é escala de preto/cinza */
+  --neon-1: #0a0a0a;
+  --neon-2: #1c1c1f;
+  --neon-3: #3a3a3f;
+  --neon-soft: #5c5c63;
+
+  /* status (cheio = dot e barra; soft = texto legível em fundo claro) */
+  --ok: #1f9d55;
+  --ok-soft: #177a42;
+  --warn: #c27c0e;
+  --warn-soft: #8f5b08;
+  --danger: #d1344b;
+  --danger-soft: #b0283d;
+
+  /* texto */
+  --text-1: #0a0a0a;
+  --text-2: #5c5c63;
+  --text-3: #6b6b70;
+
+  /* raios */
+  --r-pill: 999px;
+  --r-card: 28px;
+  --r-card-sm: 20px;
+  --r-ctl: 14px;
+  --r-chip: 10px;
+
+  /* sombras (quase invisíveis) e "glow" (agora sombra preta discreta) */
+  --shadow-card: 0 1px 2px rgba(10, 10, 10, 0.03), 0 10px 30px -18px rgba(10, 10, 10, 0.12);
+  --shadow-lift: 0 2px 4px rgba(10, 10, 10, 0.04), 0 18px 40px -20px rgba(10, 10, 10, 0.2);
+  --glow-cta: 0 6px 18px -8px rgba(10, 10, 10, 0.45);
+  --glow-cta-hover: 0 10px 24px -10px rgba(10, 10, 10, 0.55);
+  --glow-node: 0 0 0 4px rgba(10, 10, 10, 0.08);
+
+  /* fontes */
+  --font-sans:
+    "Manrope", system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* motion */
+  --dur-hover: 160ms;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-1);
+  background-color: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: rgba(10, 10, 10, 0.12);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 10, 0.14);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 10, 10, 0.26);
+  background-clip: padding-box;
+}
+/* barra de nav rolável no mobile sem trilho visível */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@layer components {
+  /* ── botões (pill; primário preto) ─────────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 active:translate-y-px;
+    border-radius: var(--r-pill);
+    min-height: 40px; /* área de toque decente no celular */
+    transition:
+      transform var(--dur-hover) ease,
+      box-shadow var(--dur-hover) ease,
+      background-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .btn-primary {
+    @apply btn font-semibold;
+    color: var(--on-ink);
+    background: var(--ink);
+    box-shadow: var(--glow-cta);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--ink-2);
+    box-shadow: var(--glow-cta-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+  }
+  .btn-ghost {
+    @apply btn;
+    color: var(--text-2);
+    background: transparent;
+    border: 1px solid transparent;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    color: var(--text-1);
+    background: var(--glass-2);
+  }
+  .btn-danger {
+    @apply btn;
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-line);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(209, 52, 75, 0.13);
+  }
+
+  /* ── formulário ────────────────────────────────────────────────────────── */
+  .input {
+    /* 16px no celular: abaixo disso o Safari do iPhone dá zoom ao tocar no campo. */
+    @apply w-full px-3.5 py-2.5 text-base sm:text-sm;
+    color: var(--text-1);
+    background: var(--bg-1);
+    border: 1px solid rgba(10, 10, 10, 0.1);
+    border-radius: var(--r-ctl);
+    transition:
+      border-color var(--dur-hover) ease,
+      box-shadow var(--dur-hover) ease;
+  }
+  .input::placeholder {
+    color: var(--text-3);
+  }
+  .input:focus {
+    outline: none;
+    border-color: rgba(10, 10, 10, 0.45);
+    box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.07);
+  }
+
+  /* rótulo pequeno caixa alta (11px, tracking .08em, cinza) */
+  .label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    display: block;
+  }
+  /* variação com tracking mais largo (numeração de seção "01 · ...") */
+  .label-tech {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  /* régua fina após label de seção */
+  .hr-glow {
+    @apply h-px w-full border-0;
+    background: linear-gradient(90deg, rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.05) 45%, transparent 90%);
+  }
+
+  /* ── card branco (raio 28, sem borda dura, sombra quase invisível) ─────── */
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(10, 10, 10, 0.05);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      box-shadow var(--dur-hover) ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-2);
+    box-shadow: var(--shadow-lift);
+  }
+  /* card translúcido sobre a moldura de vidro */
+  .card-glass {
+    background: var(--card-glass);
+    border: 1px solid var(--frame-border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-1);
+  }
+  /* H1 da tela (um por tela): grande e FINO, como "Management" */
+  .page-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    color: var(--text-1);
+  }
+
+  /* ── badge legado (formato mantido) ────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-radius: var(--r-chip);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── chip de status (fundo 8%, texto cheio, sem glow) ──────────────────── */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+    background: var(--glass-2);
+  }
+  .chip-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    background: currentColor;
+  }
+  .chip-ok {
+    color: var(--ok-soft);
+    background: var(--ok-bg);
+    border-color: var(--ok-line);
+  }
+  .chip-ok .chip-dot {
+    background: var(--ok);
+  }
+  .chip-warn {
+    color: var(--warn-soft);
+    background: var(--warn-bg);
+    border-color: var(--warn-line);
+  }
+  .chip-warn .chip-dot {
+    background: var(--warn);
+  }
+  .chip-danger {
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+    border-color: var(--danger-line);
+  }
+  .chip-danger .chip-dot {
+    background: var(--danger);
+  }
+  /* "violet" virou o chip PRETO de destaque neutro (mock, shadow, setup) */
+  .chip-violet {
+    color: var(--ink);
+    background: rgba(10, 10, 10, 0.06);
+    border-color: rgba(10, 10, 10, 0.16);
+  }
+  .chip-violet .chip-dot {
+    background: var(--ink);
+  }
+  .chip-mut {
+    color: var(--text-2);
+    background: var(--glass-2);
+    border-color: var(--border-1);
+  }
+
+  /* dot de status avulso */
+  .status-dot {
+    @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full;
+  }
+
+  /* ── KPI ───────────────────────────────────────────────────────────────── */
+  .kpi-value {
+    font-size: 34px;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
+  }
+  .kpi-hint {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  .kpi-delta {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+    background: var(--glass-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .delta-up {
+    color: var(--ok-soft);
+    border-color: var(--ok-line);
+    background: var(--ok-bg);
+  }
+  .delta-down {
+    color: var(--danger-soft);
+    border-color: var(--danger-line);
+    background: var(--danger-bg);
+  }
+
+  /* ── navegação pill (ativo = pill PRETA) ───────────────────────────────── */
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: var(--r-pill);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition:
+      color var(--dur-hover) ease,
+      background-color var(--dur-hover) ease,
+      box-shadow var(--dur-hover) ease;
+  }
+  .nav-pill:hover {
+    color: var(--text-1);
+    background: var(--glass-2);
+  }
+  .nav-pill:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .nav-pill-active,
+  .nav-pill-active:hover {
+    color: var(--on-ink);
+    background: var(--ink);
+    box-shadow: var(--glow-cta);
+  }
+  /* item de nav com destaque (ANTI-NOSHOW): pill VERMELHA sempre, ativa ou não.
+     Ativo = vermelho mais fundo + anel duplo (branco e vermelho), pra continuar
+     distinguível de "só destacado". Vem depois de .nav-pill-active de propósito
+     (mesma especificidade, a ordem decide). */
+  .nav-pill-alerta {
+    color: var(--on-ink);
+    background: var(--danger);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .nav-pill-alerta:hover {
+    color: var(--on-ink);
+    background: var(--danger-soft);
+  }
+  .nav-pill-alerta:focus-visible {
+    outline-color: var(--danger);
+  }
+  .nav-pill-alerta.nav-pill-active,
+  .nav-pill-alerta.nav-pill-active:hover {
+    color: var(--on-ink);
+    background: var(--danger-soft);
+    box-shadow:
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--danger);
+  }
+
+  /* botão de ação irreversível vermelho cheio (Iniciar cadência ANTI-NOSHOW) */
+  .btn-alerta {
+    @apply btn font-semibold;
+    color: var(--on-ink);
+    background: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-alerta:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--danger-soft);
+    border-color: var(--danger-soft);
+  }
+  .btn-alerta:focus-visible {
+    outline-color: var(--danger);
+  }
+
+  /* link fantasma "ver todas" de cabeçalho de card */
+  .ghost-link {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    text-decoration: none;
+    transition: color var(--dur-hover) ease;
+  }
+  .ghost-link:hover {
+    color: var(--ink);
+  }
+
+  /* tag de funil (mini badge) */
+  .funil-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    border: 1px solid var(--border-1);
+    border-radius: var(--r-chip);
+    padding: 3px 8px;
+    background: var(--glass-1);
+    white-space: nowrap;
+  }
+
+  /* ── tabela ────────────────────────────────────────────────────────────── */
+  .table-neon {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .table-neon th {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-1);
+  }
+  .table-neon td {
+    font-size: 13.5px;
+    color: var(--text-2);
+    padding: 12px;
+    border-top: 1px solid var(--border-1);
+  }
+  .table-neon tbody tr {
+    transition: background-color var(--dur-hover) ease;
+  }
+  .table-neon tbody tr:hover {
+    background: var(--glass-1);
+  }
+
+  /* linha de lista com hover sutil */
+  .row-glass {
+    border-radius: var(--r-ctl);
+    transition: background-color var(--dur-hover) ease;
+  }
+  .row-glass:hover {
+    background: var(--glass-2);
+  }
+
+  /* números tabulares (horários, KPIs, telefones) */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* destaque (antes glow violeta, agora contorno preto fino) */
+  .neon-border {
+    box-shadow:
+      0 0 0 1px rgba(10, 10, 10, 0.28),
+      0 8px 22px -12px rgba(10, 10, 10, 0.3);
+  }
+
+  /* ═════ CLASSES NOVAS DO MONO ═══════════════════════════════════════════ */
+
+  /* moldura de vidro fosco que contém o app (só >=1024px tem cara de moldura) */
+  .frame {
+    position: relative;
+  }
+  @media (min-width: 1024px) {
+    .frame {
+      background: var(--frame-bg);
+      border: 1px solid var(--frame-border);
+      border-radius: var(--r-frame);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 30px 80px -40px rgba(10, 10, 10, 0.18);
+    }
+  }
+
+  /* sidebar branca da referência */
+  .sidebar {
+    background: var(--card);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* painel de contraste PRETO (Team / File Preview da referência) */
+  .panel-dark {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--on-ink);
+    background: var(--ink);
+    border-radius: var(--r-panel);
+  }
+  .panel-dark > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* brilho que percorre a superfície devagar */
+  .panel-dark::after {
+    content: "";
+    position: absolute;
+    inset: -40% -60%;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.06) 50%,
+      transparent 60%
+    );
+    animation: nous-shimmer 9s var(--ease-out) infinite;
+  }
+  .panel-dark .label,
+  .panel-dark .label-tech,
+  .panel-dark .kpi-hint {
+    color: var(--on-ink-3);
+  }
+  .panel-dark .kpi-value,
+  .panel-dark .card-title {
+    color: var(--on-ink);
+  }
+  .text-on-ink {
+    color: var(--on-ink);
+  }
+  .text-on-ink-2 {
+    color: var(--on-ink-2);
+  }
+  .text-on-ink-3 {
+    color: var(--on-ink-3);
+  }
+
+  /* botão redondo preto de ícone (44px) */
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--on-ink);
+    background: var(--ink);
+    box-shadow: var(--glow-cta);
+    transition:
+      transform var(--dur-hover) ease,
+      background-color var(--dur-hover) ease,
+      box-shadow var(--dur-hover) ease;
+  }
+  .icon-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: var(--ink-2);
+    box-shadow: var(--glow-cta-hover);
+  }
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .icon-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* variante branca (botão redondo claro, como o envelope da referência) */
+  .icon-btn-light {
+    color: var(--ink);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+  .icon-btn-light:hover:not(:disabled) {
+    background: var(--card);
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* pill branca de status com bolinha (badges WhatsApp/Agente) */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    padding: 7px 14px 7px 11px;
+    min-height: 34px;
+    border-radius: var(--r-pill);
+    color: var(--text-1);
+    background: var(--card);
+    border: 1px solid rgba(10, 10, 10, 0.05);
+    box-shadow: var(--shadow-card);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--text-3);
+  }
+  .status-pill.is-ok .status-pill-dot {
+    background: var(--ok);
+  }
+  .status-pill.is-warn .status-pill-dot {
+    background: var(--warn);
+  }
+  .status-pill.is-danger {
+    color: var(--danger-soft);
+    border-color: var(--danger-line);
+  }
+  .status-pill.is-danger .status-pill-dot {
+    background: var(--danger);
+  }
+  .status-pill.is-ink .status-pill-dot {
+    background: var(--ink);
+  }
+  .status-pill-muted {
+    color: var(--text-3);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTION (contínuo, sutil). Tudo morre com prefers-reduced-motion no fim.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* fundo: formas orgânicas desfocadas que derivam devagar */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 700px at 70% -10%, rgba(255, 255, 255, 0.7), transparent 60%),
+    var(--canvas);
+}
+.ambient-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  will-change: transform;
+}
+.ambient-shape-a {
+  animation: nous-drift-a 52s ease-in-out infinite alternate;
+}
+.ambient-shape-b {
+  animation: nous-drift-b 66s ease-in-out infinite alternate;
+  animation-delay: -18s;
+}
+.ambient-shape-c {
+  animation: nous-drift-c 44s ease-in-out infinite alternate;
+  animation-delay: -9s;
+}
+
+/* entrada escalonada: style={{ "--i": n }} define a ordem (60ms por passo) */
+.reveal {
+  animation: nous-rise var(--dur-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* bolinha "ao vivo" com anel pulsando (2.4s) */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: var(--ok);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  animation: nous-pulse 2.4s var(--ease-out) infinite;
+}
+.live-dot-ink {
+  background: var(--ink);
+  color: var(--ink);
+}
+.panel-dark .live-dot-ink {
+  background: var(--on-ink);
+  color: var(--on-ink);
+}
+
+/* forma líquida que respira (no painel preto, junto com o morph SVG) */
+.liquid {
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  animation: nous-breathe 12s ease-in-out infinite;
+}
+/* faixa de brilho avulsa (skeleton, destaque) */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+  animation: nous-shimmer 2.2s ease-in-out infinite;
+}
+/* linha que se desenha: usar com pathLength="1" no <path> */
+.draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: nous-draw 1.1s var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
+}
+/* revela da esquerda pra direita (serve pra linha com traço não escalável) */
+.draw-clip {
+  animation: nous-draw-clip 1.1s var(--ease-out) both;
+}
+/* barra que cresce de baixo (vertical) ou da esquerda (.grow-x) */
+.grow-y {
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  animation: nous-grow-y 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.grow-x {
+  transform-origin: 0 50%;
+  transform-box: fill-box;
+  animation: nous-grow-x 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.fade-in {
+  animation: nous-fade 600ms var(--ease-out) both;
+}
+/* elevação de hover genérica (160ms, 1px, sem bounce) */
+.lift {
+  transition:
+    transform var(--dur-hover) ease,
+    box-shadow var(--dur-hover) ease;
+}
+.lift:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+
+@keyframes nous-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 4vh, 0) scale(1.08); }
+  100% { transform: translate3d(-3vw, 8vh, 0) scale(0.96); }
+}
+@keyframes nous-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-7vw, -3vh, 0) scale(1.1); }
+  100% { transform: translate3d(-2vw, 5vh, 0) scale(1.02); }
+}
+@keyframes nous-drift-c {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(4vw, -6vh, 0) scale(0.94) rotate(8deg); }
+  100% { transform: translate3d(-5vw, -2vh, 0) scale(1.06) rotate(-4deg); }
+}
+@keyframes nous-breathe {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(6deg); }
+}
+@keyframes nous-shimmer {
+  0% { transform: translateX(-60%); }
+  100% { transform: translateX(60%); }
+}
+/* termina em transform:none de propósito: transform residual viraria
+   containing block e quebraria modal position:fixed dentro do card */
+@keyframes nous-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nous-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nous-pulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes nous-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes nous-draw-clip {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes nous-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes nous-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes nous-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nous-modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* pulsos legados (dot online e nó "próxima") */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+@keyframes pulse-ok {
+  0% { box-shadow: 0 0 0 0 rgba(31, 157, 85, 0.35); }
+  70% { box-shadow: 0 0 0 7px rgba(31, 157, 85, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 157, 85, 0); }
+}
+.animate-pulse-ok {
+  animation: pulse-ok 2.4s ease-out infinite;
+}
+
+/* reduced-motion: desliga o contínuo, entradas pulam direto pro estado final */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ambient-shape,
+  .liquid,
+  .panel-dark::after,
+  .shimmer::after,
+  .live-dot::after,
+  .animate-pulse-dot,
+  .animate-pulse-ok {
+    animation: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PONTE DE COMPATIBILIDADE (fora de @layer, DE PROPÓSITO: vence o empate de
+   especificidade com as utilities do Tailwind por vir depois delas).
+   Retinta TODAS as utilities legadas (ink-*, accent, status) pro MONO claro.
+   Semântica preservada: ink-100 = texto principal (agora ESCURO), ink-900 =
+   superfície (agora BRANCA). Telas novas usam as classes do design system.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.font-sans,
+.font-display {
+  font-family: var(--font-sans);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* fundos ink → canvas / branco / tintas sutis */
+.bg-ink-950 { background-color: var(--canvas); }
+.bg-ink-950\/60 { background-color: rgba(232, 232, 234, 0.72); }
+.bg-ink-950\/40 { background-color: rgba(232, 232, 234, 0.55); }
+.bg-ink-900 { background-color: var(--card); }
+.bg-ink-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
+.bg-ink-900\/50 { background-color: rgba(255, 255, 255, 0.5); }
+.bg-ink-800,
+.focus-visible\:bg-ink-800:focus-visible,
+.hover\:bg-ink-800:hover { background-color: var(--glass-2); }
+.hover\:bg-ink-900:hover { background-color: var(--bg-2); }
+.bg-ink-800\/40 { background-color: var(--glass-1); }
+.bg-ink-700,
+.hover\:bg-ink-700:hover { background-color: rgba(10, 10, 10, 0.07); }
+.bg-ink-600,
+.bg-ink-500,
+.bg-ink-400 { background-color: rgba(10, 10, 10, 0.12); }
+.file\:bg-ink-700::file-selector-button { background-color: rgba(10, 10, 10, 0.07); }
+.hover\:file\:bg-ink-600:hover::file-selector-button { background-color: rgba(10, 10, 10, 0.12); }
+.file\:text-ink-100::file-selector-button { color: var(--text-1); }
+
+/* bordas */
+.border-ink-700,
+.border-ink-800 { border-color: var(--border-1); }
+.border-ink-500,
+.hover\:border-ink-500:hover { border-color: var(--border-2); }
+.divide-ink-800 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border-1); }
+
+/* texto (100 = principal escuro) */
+.text-ink-100,
+.hover\:text-ink-100:hover { color: var(--text-1); }
+.text-ink-200,
+.hover\:text-ink-200:hover { color: var(--ink-3); }
+.text-ink-300 { color: var(--text-2); }
+.text-ink-400,
+.text-ink-500 { color: var(--text-3); }
+.placeholder\:text-ink-400::placeholder { color: var(--text-3); }
+
+/* accent → PRETO */
+.text-accent,
+.hover\:text-accent:hover { color: var(--ink); }
+.text-accent-light { color: var(--neon-3); }
+.bg-accent { background-color: var(--ink); }
+.bg-accent-soft { background-color: rgba(10, 10, 10, 0.06); }
+.bg-accent\/5 { background-color: rgba(10, 10, 10, 0.03); }
+.bg-accent\/10,
+.hover\:bg-accent\/10:hover,
+.focus-visible\:bg-accent\/10:focus-visible { background-color: rgba(10, 10, 10, 0.06); }
+.bg-accent\/15 { background-color: rgba(10, 10, 10, 0.08); }
+.bg-accent\/20,
+.hover\:bg-accent\/20:hover { background-color: rgba(10, 10, 10, 0.1); }
+.border-accent,
+.hover\:border-accent:hover { border-color: rgba(10, 10, 10, 0.55); }
+.border-accent\/60 { border-color: rgba(10, 10, 10, 0.4); }
+.border-accent\/40 { border-color: rgba(10, 10, 10, 0.26); }
+.border-accent\/30,
+.border-accent\/25 { border-color: rgba(10, 10, 10, 0.18); }
+.accent-accent { accent-color: var(--ink); }
+.accent-danger { accent-color: var(--danger); }
+
+/* status: texto soft (legível em claro), fundo 8%, dot cheio */
+.text-success { color: var(--ok-soft); }
+.bg-success { background-color: var(--ok); }
+.bg-success\/10 { background-color: var(--ok-bg); }
+.bg-success\/15 { background-color: rgba(31, 157, 85, 0.11); }
+.bg-success\/20,
+.hover\:bg-success\/20:hover { background-color: rgba(31, 157, 85, 0.14); }
+.border-success\/40 { border-color: var(--ok-line); }
+.text-warning { color: var(--warn-soft); }
+.bg-warning { background-color: var(--warn); }
+.bg-warning\/5 { background-color: rgba(194, 124, 14, 0.05); }
+.bg-warning\/10 { background-color: var(--warn-bg); }
+.bg-warning\/15 { background-color: rgba(194, 124, 14, 0.11); }
+.bg-warning\/20,
+.hover\:bg-warning\/20:hover { background-color: rgba(194, 124, 14, 0.14); }
+.border-warning\/40,
+.border-warning\/30 { border-color: var(--warn-line); }
+.text-danger { color: var(--danger-soft); }
+.text-danger\/80 { color: rgba(176, 40, 61, 0.85); }
+.bg-danger { background-color: var(--danger); }
+.bg-danger\/5 { background-color: rgba(209, 52, 75, 0.05); }
+.bg-danger\/10 { background-color: var(--danger-bg); }
+.bg-danger\/15 { background-color: rgba(209, 52, 75, 0.11); }
+.bg-danger\/20,
+.hover\:bg-danger\/20:hover { background-color: rgba(209, 52, 75, 0.14); }
+.border-danger\/50 { border-color: rgba(209, 52, 75, 0.4); }
+.border-danger\/40 { border-color: rgba(209, 52, 75, 0.32); }
+.border-danger\/30 { border-color: var(--danger-line); }
+/* info → neutro preto (setup/mock), sem cor de marca */
+.text-info { color: var(--ink); }
+.bg-info { background-color: var(--ink); }
+.bg-info\/5 { background-color: rgba(10, 10, 10, 0.03); }
+.bg-info\/10 { background-color: rgba(10, 10, 10, 0.05); }
+.bg-info\/20,
+.hover\:bg-info\/20:hover { background-color: rgba(10, 10, 10, 0.09); }
+.border-info\/40,
+.border-info\/30,
+.border-info\/25 { border-color: rgba(10, 10, 10, 0.16); }
+
+/* rings de foco → preto */
+.ring-accent,
+.focus\:ring-accent:focus { --tw-ring-color: rgba(10, 10, 10, 0.8); }
+.ring-accent\/70,
+.focus-visible\:ring-accent\/70:focus-visible { --tw-ring-color: rgba(10, 10, 10, 0.7); }
+.ring-danger\/60,
+.focus-visible\:ring-danger\/60:focus-visible { --tw-ring-color: rgba(209, 52, 75, 0.6); }
+.ring-danger\/70,
+.focus-visible\:ring-danger\/70:focus-visible { --tw-ring-color: rgba(209, 52, 75, 0.7); }
+.ring-ink-700 { --tw-ring-color: var(--border-2); }
+.ring-offset-ink-950,
+.focus-visible\:ring-offset-ink-950:focus-visible { --tw-ring-offset-color: var(--canvas); }
+.focus\:border-accent:focus { border-color: rgba(10, 10, 10, 0.45); }
+
+/* sombras glow → sombra preta discreta */
+.shadow-glow {
+  --tw-shadow: var(--glow-cta);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.shadow-glow-sm,
+.hover\:shadow-glow-sm:hover {
+  --tw-shadow: 0 4px 12px -6px rgba(10, 10, 10, 0.35);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+.shadow-soft {
+  --tw-shadow: var(--shadow-card);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}

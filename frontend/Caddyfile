@@ -1,0 +1,35 @@
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Rotas de desenvolvimento do backend nunca saem pelo painel.
+	handle /api/dev* {
+		respond 404
+	}
+
+	# API e arquivos (fotos de grupo). A senha do painel e conferida no backend.
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+	handle /static/* {
+		reverse_proxy backend:8000
+	}
+
+	# Painel. Caminho desconhecido cai no index.html.
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

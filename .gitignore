@@ -1,0 +1,45 @@
+# Segredos
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+logs/
+
+# Claude Code (settings locais, agents, memorias)
+.claude/
+
+# Avatares espelhados do Instagram (espelho local de URLs que expiram)
+backend/static/avatars/
+
+# Backups locais do banco
+backups/
+*.sql.gz
+*.dump
+
+# Builds frontend
+frontend/dist/

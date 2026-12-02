@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Favicon Nous · redesign MONO out/2026: monograma branco sobre preto -->
+  <rect width="64" height="64" rx="18" fill="#0A0A0A"/>
+  <path d="M22 45 L22 19 L42 45 L42 19" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

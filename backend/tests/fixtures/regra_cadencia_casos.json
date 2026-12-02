@@ -1,0 +1,376 @@
+{
+  "_sobre": "Tabela de casos da regra das macros pela distancia (desenho 22/10/2026). FONTE UNICA da paridade: o pytest (tests/test_regra_cadencia.py) roda backend/app/services/regra_cadencia.py contra estes casos e o frontend roda frontend/src/lib/cadencia.ts contra os MESMOS casos. Horarios em ISO com fuso; comparar pelo INSTANTE (nao pela string). Esperados calculados a mao a partir da regra, nao gerados pelo codigo. Campos de cada esperado: posicao, previsto_para (ou null), incluida, depende_da_entrada, motivo (texto exato da tela). Posicao fora de 1..8 vem com na_regra false. Posicoes 7 (10min antes) e 8 (na hora da call, com o link) entraram em 29/10/2026.",
+  "fuso": "America/Sao_Paulo",
+  "casos": [
+    {
+      "nome": "A. call hoje a tarde, lead ainda fora, privado do dia nao sai, M4 encadeada 15min depois da M3 (11h15 + 15min = 11h30, antes de M5 - 15min = 14h45)",
+      "entrada": {"agora": "2026-10-27T10:00:00-03:00", "data_hora_call": "2026-10-27T16:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T10:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T11:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T11:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 3 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T15:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T15:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "B. call hoje em 2h, M3 nao cabe antes da M5 (limite 13h45, M3 seria 14h15) e sai primeiro na ordem de corte, a M4 encadeia na M2 (13h15 + 15min = 13h30)",
+      "entrada": {"agora": "2026-10-27T13:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T13:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T13:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 4, "previsto_para": "2026-10-27T13:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 2 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "C. call hoje em 1h20, limite M5 - 15min = 13h05, M3 sai primeiro, depois M2 (13h15 nao cabe) e por ultimo a M4 (entrada + 15min = 13h15 tambem nao cabe)",
+      "entrada": {"agora": "2026-10-27T13:00:00-03:00", "data_hora_call": "2026-10-27T14:20:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T13:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 4, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 5, "previsto_para": "2026-10-27T13:20:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T13:50:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "D. call hoje em 25min, M5 passou e M6 sai assim que possivel (13h, limite 12h45), M3, M2 e M4 nao cabem antes da M6",
+      "entrada": {"agora": "2026-10-27T13:00:00-03:00", "data_hora_call": "2026-10-27T13:25:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T13:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 6"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 6"},
+        {"posicao": 4, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 6"},
+        {"posicao": 5, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "o horário já passou"},
+        {"posicao": 6, "previsto_para": "2026-10-27T13:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que possível (a call está muito perto)"}
+      ]
+    },
+    {
+      "nome": "E. call amanha a tarde, marcada de manha, privado do dia as 8h",
+      "entrada": {"agora": "2026-10-26T10:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T11:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (call amanhã)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T19:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "hoje às 19h (call amanhã)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "F. call amanha, marcada as 20h30, M2 passa das 21h e vai pra 7h30",
+      "entrada": {"agora": "2026-10-26T20:30:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T20:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T07:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (call amanhã) (fora da janela do grupo, 7h30 às 21h, foi pro próximo horário)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da macro 2 (call amanhã)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "G. call amanha as 8h, marcada as 20h30, sem privado, nada cabe entre a entrada e a M5",
+      "entrada": {"agora": "2026-10-26T20:30:00-03:00", "data_hora_call": "2026-10-27T08:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T20:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 4, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 5, "previsto_para": "2026-10-27T07:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T07:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "H. call em 5 dias, regra fixa da antevespera e da vespera",
+      "entrada": {"agora": "2026-10-22T15:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-22T15:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T11:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "antevéspera às 11h"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "I. antevespera e hoje e 11h ja passou, M2 vai pra entrada + 1h",
+      "entrada": {"agora": "2026-10-25T14:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-25T14:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T15:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (a antevéspera é hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "J. antevespera e hoje antes das 11h e o lead ja entrou, M2 fica nas 11h",
+      "entrada": {"agora": "2026-10-25T09:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": "2026-10-25T09:00:00-03:00", "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-25T09:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T11:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "antevéspera às 11h"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "manhã do dia da call (7h30 com call até 10h, senão 8h30)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "K. antevespera e hoje antes das 11h e o lead ainda fora, M2 estimada pra entrada + 1h",
+      "entrada": {"agora": "2026-10-25T09:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-25T09:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (a antevéspera é hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "manhã do dia da call (7h30 com call até 10h, senão 8h30)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "L. call as 9h com privado as 7h30, M4 fica de fora (privado cobre)",
+      "entrada": {"agora": "2026-10-26T10:00:00-03:00", "data_hora_call": "2026-10-27T09:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T07:30:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T11:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (call amanhã)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T19:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "hoje às 19h (call amanhã)"},
+        {"posicao": 4, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "o privado do dia já leva o tudo pronto"},
+        {"posicao": 5, "previsto_para": "2026-10-27T08:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "M. call as 10h30 com privado as 8h, M4 limitada a M5 - 30min",
+      "entrada": {"agora": "2026-10-26T10:00:00-03:00", "data_hora_call": "2026-10-27T10:30:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T11:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (call amanhã)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T19:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "hoje às 19h (call amanhã)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T09:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da macro 5 (o privado do dia sai cedo)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T09:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "N. call que ja passou, nada entra",
+      "entrada": {"agora": "2026-10-27T16:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "a call já passou"},
+        {"posicao": 2, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "a call já passou"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "a call já passou"},
+        {"posicao": 4, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "a call já passou"},
+        {"posicao": 5, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "a call já passou"},
+        {"posicao": 6, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "a call já passou"}
+      ]
+    },
+    {
+      "nome": "O. lead entrou agora numa call de hoje (o que a redistribuicao aplica), segundos truncados, M4 = M3 12h22 + 15min = 12h37, nao depende mais da entrada",
+      "entrada": {"agora": "2026-10-27T11:07:42-03:00", "data_hora_call": "2026-10-27T18:00:00-03:00", "entrou_em": "2026-10-27T11:07:42-03:00", "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T11:07:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T11:22:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T12:22:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T12:37:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "15min depois da macro 3 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T17:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T17:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "P. funil sem a posicao 5, a ancora vira a M6 (14h30, limite 14h15), M2 13h15 e M3 14h15 cabem mas a M4 (14h30) nao, entao corta a M3 primeiro e a M4 encadeia na M2 (13h30)",
+      "entrada": {"agora": "2026-10-27T13:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T13:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T13:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 6"},
+        {"posicao": 4, "previsto_para": "2026-10-27T13:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 2 (call hoje)"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "Q. posicao 9 fica fora da regra",
+      "entrada": {"agora": "2026-10-22T15:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6, 9], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-22T15:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T11:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "antevéspera às 11h"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"},
+        {"posicao": 9, "previsto_para": null, "incluida": true, "depende_da_entrada": false, "motivo": "posição fora da regra automática, vale o horário do catálogo", "na_regra": false}
+      ]
+    },
+    {
+      "nome": "S. call amanha, lead entra as 18h, M2 cai nas 19h e a M3 vai pra M2 + 1h",
+      "entrada": {"agora": "2026-10-26T18:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": "2026-10-26T18:00:00-03:00", "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T18:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T19:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h depois da entrada do lead (call amanhã)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T20:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h depois da macro 2 (call amanhã)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "manhã do dia da call (7h30 com call até 10h, senão 8h30)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "T. call hoje marcada as 6h, M2 vai pra 7h30 e a M3 segue 1h depois",
+      "entrada": {"agora": "2026-10-27T06:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T06:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T07:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje) (fora da janela do grupo, 7h30 às 21h, foi pro próximo horário)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "U. lead entra 10h55 na antevespera, M2 das 11h anda 15min pra manter a distancia da M1",
+      "entrada": {"agora": "2026-10-25T10:55:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": "2026-10-25T10:55:00-03:00", "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-25T10:55:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T11:10:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "antevéspera às 11h (15min depois da anterior)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "V. call em 2 dias marcada as 20h30 da antevespera, M2 vai pra 7h30 da vespera",
+      "entrada": {"agora": "2026-10-25T20:30:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-25T20:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T07:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (a antevéspera é hoje) (fora da janela do grupo, 7h30 às 21h, foi pro próximo horário)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "W. call as 10h em ponto ainda conta como ate 10h na regra antiga da M4 (7h30)",
+      "entrada": {"agora": "2026-10-26T10:00:00-03:00", "data_hora_call": "2026-10-27T10:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T11:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (call amanhã)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T19:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "hoje às 19h (call amanhã)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T07:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "manhã do dia da call (7h30 com call até 10h, senão 8h30)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T09:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T09:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "X. call as 9h30 com privado as 7h30, M4 limitada a 8h fica exatamente 30min depois do privado (borda, a M4 entra)",
+      "entrada": {"agora": "2026-10-26T10:00:00-03:00", "data_hora_call": "2026-10-27T09:30:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": "2026-10-27T07:30:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-26T10:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-26T11:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da entrada do lead (call amanhã)"},
+        {"posicao": 3, "previsto_para": "2026-10-26T19:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "hoje às 19h (call amanhã)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T08:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da macro 5 (o privado do dia sai cedo)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T09:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "Y. marcada as 11h pra call as 15h do mesmo dia, o privado do dia (8h) ja passou e nao sai. M2 = 11h + 15min = 11h15, M3 = M2 + 1h = 12h15, M4 = M3 + 15min = 12h30 (cabe antes de M5 - 15min = 13h45), incluida e dependendo da entrada como em producao",
+      "entrada": {"agora": "2026-10-27T11:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T11:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T11:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T12:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T12:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 3 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "Z. a mesma call do Y com o lead entrando as 11h10 (o que a redistribuicao aplica). M2 = 11h25, M3 = 12h25, M4 = 12h40, nada mais depende da entrada",
+      "entrada": {"agora": "2026-10-27T11:10:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": "2026-10-27T11:10:00-03:00", "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T11:10:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T11:25:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T12:25:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T12:40:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "15min depois da macro 3 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "AA. call hoje as 14h45 marcada as 12h sem privado, M4 = M3 13h15 + 15min = 13h30, exatamente M5 13h45 - 15min (borda, a M4 entra)",
+      "entrada": {"agora": "2026-10-27T12:00:00-03:00", "data_hora_call": "2026-10-27T14:45:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T12:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T12:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T13:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T13:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 3 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T13:45:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:15:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "AB. call hoje as 14h30 marcada as 13h sem privado, limite M5 - 15min = 13h15. M3 (14h15) sai primeiro, sem ela M2 13h15 e M4 13h30 ainda nao cabem, sai a M2 e a M4 encadeia na M1 (13h + 15min = 13h15, cabe)",
+      "entrada": {"agora": "2026-10-27T13:00:00-03:00", "data_hora_call": "2026-10-27T14:30:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T13:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 3, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "não coube antes da macro 5"},
+        {"posicao": 4, "previsto_para": "2026-10-27T13:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 1 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T13:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "AC. call hoje as 15h marcada as 6h com o privado desligado, a M4 encadeia mesmo com a manha livre. M2 vai pra 7h30 (janela), M3 = 8h30, M4 = 8h45 (nao 8h30 da regra antiga)",
+      "entrada": {"agora": "2026-10-27T06:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T06:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-27T07:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje) (fora da janela do grupo, 7h30 às 21h, foi pro próximo horário)"},
+        {"posicao": 3, "previsto_para": "2026-10-27T08:30:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "1h depois da macro 2 (call hoje)"},
+        {"posicao": 4, "previsto_para": "2026-10-27T08:45:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da macro 3 (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "AD. funil so com as posicoes 4, 5 e 6, call hoje sem privado, nao ha macro anterior e a M4 sai 15min depois da entrada (11h15)",
+      "entrada": {"agora": "2026-10-27T11:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [4, 5, 6], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 4, "previsto_para": "2026-10-27T11:15:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "15min depois da entrada do lead (call hoje)"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"}
+      ]
+    },
+    {
+      "nome": "T. funil com 8 macros, call em 5 dias: M7 10min antes e M8 na hora da call",
+      "entrada": {"agora": "2026-10-22T15:00:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": null, "posicoes": [1, 2, 3, 4, 5, 6, 7, 8], "horario_privado_dia": "2026-10-27T08:00:00-03:00"},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-22T15:00:00-03:00", "incluida": true, "depende_da_entrada": true, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 2, "previsto_para": "2026-10-25T11:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "antevéspera às 11h"},
+        {"posicao": 3, "previsto_para": "2026-10-26T16:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "véspera às 16h"},
+        {"posicao": 4, "previsto_para": "2026-10-27T10:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "2h depois do privado do dia"},
+        {"posicao": 5, "previsto_para": "2026-10-27T14:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "1h antes da call"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:30:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "30min antes da call"},
+        {"posicao": 7, "previsto_para": "2026-10-27T14:50:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "10min antes da call"},
+        {"posicao": 8, "previsto_para": "2026-10-27T15:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "na hora da call, com o link"}
+      ]
+    },
+    {
+      "nome": "U. call daqui a 8min: M5 e M7 ja passaram, M6 sai ja e a M8 sai na hora da call",
+      "entrada": {"agora": "2026-10-27T14:52:00-03:00", "data_hora_call": "2026-10-27T15:00:00-03:00", "entrou_em": "2026-10-27T14:52:00-03:00", "posicoes": [1, 5, 6, 7, 8], "horario_privado_dia": null},
+      "esperado": [
+        {"posicao": 1, "previsto_para": "2026-10-27T14:52:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que o lead entrar no grupo"},
+        {"posicao": 5, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "o horário já passou"},
+        {"posicao": 6, "previsto_para": "2026-10-27T14:52:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "sai assim que possível (a call está muito perto)"},
+        {"posicao": 7, "previsto_para": null, "incluida": false, "depende_da_entrada": false, "motivo": "o horário já passou"},
+        {"posicao": 8, "previsto_para": "2026-10-27T15:00:00-03:00", "incluida": true, "depende_da_entrada": false, "motivo": "na hora da call, com o link"}
+      ]
+    }
+  ]
+}
